@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>🎞️ 90's Glamour Booth · 复古照相亭</title>
+  <!-- 字体与图标库 -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Socket.IO (用于远程合拍) -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <style>
+    /* ===== 全局重置 & 90年代复古美学 ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #1f1120;
+      background-image: radial-gradient(circle at 20% 30%, #4a2a44, #150b14);
+      min-height: 100vh;
+      padding: 70px 12px 30px;
+      font-family: 'Quicksand', sans-serif;
+      position: relative;
+    }
+
+    /* 闪烁星星 (GeoCities 风格) */
+    body::after {
+      content: "✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦";
+      position: fixed;
+      bottom: 5px;
+      left: 0;
+      width: 100%;
+      color: #fbe89e;
+      opacity: 0.2;
+      font-size: 22px;
+      letter-spacing: 14px;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 0;
+    }
+
+    /* 顶部导航条 — 保留原风格但更炫 */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #2d132d;
+      border-bottom: 5px solid #ff8ac4;
+      box-shadow: 0 5px 0 #632b54, 0 8px 15px rgba(0,0,0,0.5);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .nav-logo {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 1.1rem;
+      color: #ffe2f0;
+      text-shadow: 3px 3px 0 #b82b7c;
+    }
+    .nav-logo span { color: #ffe18a; }
+    
+    .nav-search input {
+      background: #261726;
+      border: 3px inset #cf84b0;
+      padding: 8px 16px;
+      border-radius: 40px;
+      color: #fcd0e7;
+      font-family: 'VT323', monospace;
+      font-size: 1.3rem;
+      width: 220px;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .nav-link {
+      color: #ffeabf;
+      text-decoration: none;
+      font-size: 0.65rem;
+      padding: 8px 12px;
+      border-radius: 30px;
+      background: #562d56;
+      box-shadow: 0 3px 0 #311731;
+      transition: 0.1s;
+      font-family: 'Press Start 2P';
+      white-space: nowrap;
+    }
+    .nav-link.active {
+      background: #ffb3d9;
+      color: #1e071e;
+      box-shadow: 0 0 12px #ffbde0, 0 3px 0 #8f4775;
+    }
+    .nav-link i { margin-right: 6px; }
+
+    /* ===== 主照相亭 —— 幕帘 + 复古机身 ===== */
+    .photobooth-wrapper {
+      max-width: 1400px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .booth-machine {
+      background: #dbb0c7;
+      background: linear-gradient(145deg, #fad1e8, #c58aae);
+      border-radius: 50px 50px 30px 30px;
+      box-shadow: 
+        0 30px 0 #6b3e5e,
+        0 45px 25px rgba(0,0,0,0.3),
+        inset 0 -10px 0 #b47da0,
+        inset 0 10px 15px #fff0f8;
+      border: 5px solid #ffddf0;
+      padding: 15px 15px 30px;
+      position: relative;
+      overflow: visible;
+      transition: transform 0.2s;
+    }
+
+    /* 遮阳篷灯箱 */
+    .booth-machine::before {
+      content: "📸 SAY CHEESE!  ✨  POSE!  💖  FLASH!";
+      position: absolute;
+      top: -26px;
+      left: 15%;
+      right: 15%;
+      background: #fec7df;
+      color: #301526;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.7rem;
+      padding: 12px 5px 6px;
+      text-align: center;
+      border-radius: 50px 50px 20px 20px;
+      box-shadow: 0 8px 0 #9f4e7a, inset 0 2px 10px white;
+      border: 3px solid #ffb1d4;
+      text-shadow: 2px 2px 0 #ffeab0;
+      letter-spacing: 2px;
+      z-index: 25;
+    }
+
+    /* 横杆 */
+    .curtain-rod {
+      position: absolute;
+      top: -10px;
+      left: -5px;
+      right: -5px;
+      height: 28px;
+      background: #cf9f5e;
+      background: linear-gradient(180deg, #f3ca89, #aa6e3a);
+      border-radius: 40px;
+      box-shadow: 0 8px 0 #5a381c, inset 0 3px 8px #fff3cf;
+      border-bottom: 4px solid #6b3f17;
+      z-index: 30;
+    }
+
+    /* 左右幕帘 (可开合效果) */
+    .curtain-left, .curtain-right {
+      position: absolute;
+      top: 18px;
+      bottom: 18px;
+      width: 80px;
+      background: #942f60;
+      background: repeating-linear-gradient(90deg, #aa3568, #7e2050 6px, #c54f7e 12px);
+      border-radius: 0 30px 30px 0;
+      box-shadow: inset -8px 0 12px #3a0d25, -8px 0 0 #672a4b, -14px 0 0 #ffcfec;
+      border-right: 8px solid #eea9cc;
+      z-index: 35;
+      transition: transform 0.5s cubic-bezier(0.22, 1.2, 0.55, 1);
+      transform: translateX(0);
+    }
+    .curtain-left {
+      left: -6px;
+      border-radius: 30px 0 0 30px;
+      box-shadow: inset 8px 0 12px #3a0d25, 8px 0 0 #672a4b, 14px 0 0 #ffcfec;
+      border-left: 8px solid #eea9cc;
+      border-right: none;
+    }
+    .curtain-right {
+      right: -6px;
+      border-radius: 0 30px 30px 0;
+    }
+
+    /* 幕帘拉开状态 (默认打开) */
+    .booth-machine .curtain-left {
+      transform: translateX(-60px);
+    }
+    .booth-machine .curtain-right {
+      transform: translateX(60px);
+    }
+
+    /* 幕帘上的蝴蝶结 */
+    .curtain-left::after, .curtain-right::after {
+      content: "🎀";
+      position: absolute;
+      top: 40%;
+      font-size: 38px;
+      filter: drop-shadow(0 6px 3px #2e1123);
+    }
+    .curtain-left::after { right: -24px; transform: rotate(20deg); }
+    .curtain-right::after { left: -24px; transform: rotate(-20deg); }
+
+    /* 内容区 (避开帘子) */
+    .booth-content {
+      position: relative;
+      z-index: 20;
+      padding: 10px 35px;
+    }
+
+    /* 标题区 */
+    .booth-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 15px;
+      border-bottom: 4px dotted #a23e72;
+      padding-bottom: 12px;
+    }
+    .booth-header h2 {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.9rem;
+      background: linear-gradient(135deg, #611c47, #c72b85);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 3px 3px 0 #ffe4b5;
+    }
+    .retro-badge {
+      background: #24111f;
+      padding: 8px 18px;
+      border-radius: 40px;
+      color: #ffdeae;
+      font-family: 'VT323', monospace;
+      font-size: 1.5rem;
+      box-shadow: inset 0 -3px 0 #b4749e, 0 5px 0 #3a1e30;
+      border: 1px solid #e5a3c5;
+    }
+
+    /* 拍摄主区域 */
+    .studio-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+      margin: 15px 0;
+    }
+
+    .camera-box {
+      flex: 2.2;
+      min-width: 300px;
+      background: #190e17;
+      border-radius: 45px 45px 25px 25px;
+      padding: 14px 14px 20px;
+      box-shadow: inset 0 0 0 7px #b483a3, 0 18px 0 #3a1d32, 0 22px 18px #0000003d;
+      border: 3px solid #fbc6e2;
+    }
+
+    .video-preview {
+      position: relative;
+      border-radius: 30px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: inset 0 0 25px #5e0040, 0 0 0 7px #dbb2cb, 0 10px 0 #612d4f;
+    }
+
+    video, #frameCanvas {
+      width: 100%;
+      border-radius: 26px;
+      display: block;
+      transform: scaleX(-1);
+      background: #140a10;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+    }
+
+    /* 相框面板 */
+    .frame-gallery {
+      flex: 1.2;
+      min-width: 220px;
+      background: #fcd7ec;
+      border-radius: 35px 35px 20px 20px;
+      padding: 18px 12px;
+      box-shadow: inset 0 0 0 6px #fff0fa, 0 14px 0 #99577a, 0 8px 15px #1f0e17;
+      border: 3px solid #ffb8da;
+      transform: rotate(-0.5deg);
+    }
+
+    .frame-gallery h3 {
+      font-family: 'Press Start 2P';
+      font-size: 0.65rem;
+      color: #351c2b;
+      text-align: center;
+      margin-bottom: 18px;
+      background: #ffe5f2;
+      padding: 10px;
+      border-radius: 30px;
+      box-shadow: inset 0 1px 6px white;
+    }
+
+    .frames-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .frame-card {
+      background: #ffe2f0;
+      border-radius: 18px;
+      padding: 12px 5px;
+      width: 90px;
+      text-align: center;
+      cursor: pointer;
+      border: 3px solid #c981aa;
+      box-shadow: 0 5px 0 #764462, inset 0 2px 8px white;
+      font-family: 'VT323';
+      font-size: 1rem;
+      transition: all 0.05s;
+    }
+    .frame-card.active {
+      border: 5px solid #ff3c9a;
+      background: #ffdef0;
+      box-shadow: 0 0 16px #ffadd6, 0 5px 0 #9e316a;
+      transform: scale(0.96);
+    }
+    .frame-card .frame-icon { font-size: 32px; }
+
+    /* 计时器投币口风格 */
+    .timer-panel {
+      background: #281a24;
+      border-radius: 100px 100px 30px 30px;
+      padding: 16px 28px;
+      margin: 30px 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: inset 0 3px 12px #d9a8c4, 0 14px 0 #371e30, 0 6px 12px black;
+      border-bottom: 5px solid #faa9cd;
+    }
+
+    .timer-display {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 2rem;
+      background: #0a040a;
+      color: #ff93d4;
+      padding: 10px 28px;
+      border-radius: 60px;
+      text-shadow: 0 0 10px #ffbfe6;
+      box-shadow: inset 0 -3px 0 #864a78, 0 7px 0 #3c1a33;
+      letter-spacing: 6px;
+    }
+
+    .btn-retro {
+      background: #ffcce0;
+      border: none;
+      font-weight: bold;
+      padding: 14px 22px;
+      border-radius: 60px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.6rem;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #994477, 0 3px 10px black;
+      color: #1f0d19;
+      border: 2px solid #fff1f7;
+      text-shadow: 1px 1px 0 white;
+      transition: 0.05s;
+      line-height: 1.2;
+    }
+    .btn-retro:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #6a2f53, 0 3px 8px black;
+    }
+    .btn-retro i { margin-right: 6px; }
+
+    /* 照片出口区 */
+    .photos-strip {
+      background: #efc5db;
+      border-radius: 30px 30px 20px 20px;
+      padding: 20px 18px;
+      margin: 30px 0 20px;
+      box-shadow: inset 0 0 0 6px #fef0f7, 0 12px 0 #825070, 0 8px 16px #1f0e1a;
+      border-left: 12px solid #c284aa;
+      border-right: 12px solid #c284aa;
+      transform: rotate(0.6deg);
+    }
+
+    .strip-images {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .strip-img {
+      width: 130px;
+      border-radius: 18px;
+      border: 5px solid #fff2e5;
+      box-shadow: 0 8px 0 #5e3850, 0 6px 12px black;
+      background: #edd7e4;
+      transform: rotate(var(--rot, -1deg));
+      transition: 0.1s;
+    }
+
+    /* 远程合拍区域 */
+    .together-mode {
+      display: flex;
+      flex-wrap: wrap;
+      background: #dbb7cf;
+      border-radius: 50px 20px 50px 20px;
+      padding: 18px 25px;
+      margin-top: 20px;
+      box-shadow: inset 0 2px 14px #ffe5f3, 0 9px 0 #704b63;
+      border: 3px dashed #ffd1ec;
+      gap: 20px;
+    }
+
+    .sync-input {
+      background: #1d0f1a;
+      border: 4px inset #ee9fc7;
+      padding: 12px 18px;
+      border-radius: 50px;
+      color: #ffd6ed;
+      font-family: 'VT323';
+      font-size: 1.3rem;
+      margin: 8px 0;
+      width: 180px;
+    }
+
+    #remoteStatus {
+      background: #150c13;
+      padding: 12px 20px;
+      border-radius: 40px;
+      color: #b1f7b1;
+      font-family: 'VT323';
+      font-size: 1.5rem;
+      box-shadow: inset 0 -2px 0 #825577;
+    }
+
+    /* 自定义提示toast */
+    #dynamicToast {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      background: #feadd6;
+      padding: 16px 30px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-family: 'Press Start 2P';
+      font-size: 0.7rem;
+      box-shadow: 0 9px 0 #aa3e74, 0 6px 18px black;
+      z-index: 9999;
+      border: 3px solid white;
+      color: #1d0213;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    /* 移动端优化 */
+    @media (max-width: 780px) {
+      .booth-content { padding: 10px 15px; }
+      .curtain-left, .curtain-right { width: 35px; }
+      .timer-display { font-size: 1.4rem; padding: 8px 16px; }
+      .navbar { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 导航栏 (保留原链接) -->
+<nav class="navbar">
+  <div class="nav-logo">💗 CS<span>Imagine</span> 💗</div>
+  <div class="nav-search">
+    <input type="text" id="searchInput" placeholder="Search..." />
+  </div>
+  <div class="nav-actions">
+    <a href="/" class="nav-link"><i class="fas fa-home"></i> HOME</a>
+    <a href="/learn" class="nav-link"><i class="fas fa-book"></i> LEARN</a>
+    <a href="/styler" class="nav-link"><i class="fas fa-tshirt"></i> STYLER</a>
+    <a href="/photo-booth" class="nav-link active"><i class="fas fa-camera"></i> BOOTH</a>
+    <a href="/video-effects" class="nav-link"><i class="fas fa-video"></i> VIDEO</a>
+    <a href="/hologram" class="nav-link"><i class="fas fa-cube"></i> 3D</a>
+  </div>
+</nav>
+
+<div class="photobooth-wrapper">
+  <div class="booth-machine">
+    <!-- 幕帘与横杆 -->
+    <div class="curtain-rod"></div>
+    <div class="curtain-left"></div>
+    <div class="curtain-right"></div>
+    
+    <div class="booth-content">
+      <div class="booth-header">
+        <h2><i class="fas fa-camera-retro"></i> GLAMOUR BOOTH '98 <i class="fas fa-star"></i></h2>
+        <div class="retro-badge"><i class="fas fa-film"></i> 4-POSE · FLASH!</div>
+      </div>
+
+      <!-- 拍摄 + 相框区 -->
+      <div class="studio-area">
+        <div class="camera-box">
+          <div class="video-preview">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="frameCanvas" width="640" height="480"></canvas>
+          </div>
+          <div style="text-align: center; margin-top: 10px; color: #ffd0e5; font-family: 'VT323'; font-size: 1.6rem; text-shadow: 2px 2px 0 #8b005e;">
+            <i class="fas fa-hand-peace"></i> STRIKE A POSE! 
+          </div>
+        </div>
+        
+        <div class="frame-gallery">
+          <h3><i class="fas fa-border-all"></i> CHOOSE UR VIBE</h3>
+          <div class="frames-grid" id="framesContainer"></div>
+          <p style="font-size: 1rem; margin-top: 18px; text-align:center; font-family: 'VT323';">✨ click a frame ✨</p>
+        </div>
+      </div>
+
+      <!-- 计时器 + 控制面板 -->
+      <div class="timer-panel">
+        <div class="timer-display" id="timerLabel">📸 READY</div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+          <button class="btn-retro" id="startBoothBtn"><i class="fas fa-play"></i> 3-SHOT SESSION</button>
+          <button class="btn-retro" id="resetSessionBtn"><i class="fas fa-trash-alt"></i> RESET</button>
+        </div>
+      </div>
+
+      <!-- 照片strip出口 -->
+      <div class="photos-strip">
+        <div style="display: flex; justify-content: space-between; align-items:center; flex-wrap:wrap;">
+          <h3 style="font-family: 'Press Start 2P'; font-size: 0.7rem;"><i class="fas fa-images"></i> UR PHOTOSTRIP</h3>
+          <div>
+            <button class="btn-retro" id="downloadStripBtn"><i class="fas fa-download"></i> STRIP</button>
+            <button class="btn-retro" id="shareStripBtn"><i class="fas fa-share-alt"></i> SHARE</button>
+            <button class="btn-retro" id="downloadVideoBtn"><i class="fas fa-video"></i> VIDEO</button>
+          </div>
+        </div>
+        <div class="strip-images" id="stripContainer">
+          <div style="color:#633958; text-align:center; width:100%; font-family: 'VT323'; font-size: 1.8rem;">✨ waiting for magic... ✨</div>
+        </div>
+      </div>
+
+      <!-- 远程合拍模式 -->
+      <div class="together-mode">
+        <div style="flex:2">
+          <i class="fas fa-users"></i> <strong style="font-family: 'Press Start 2P'; font-size:0.7rem;">👾 TOGETHER MODE</strong><br>
+          <input type="text" id="roomInput" class="sync-input" placeholder="room code" value="retrobooth">
+          <button class="btn-retro" id="joinRoomBtn"><i class="fas fa-link"></i> CONNECT</button>
+          <button class="btn-retro" id="syncCaptureBtn"><i class="fas fa-camera"></i> SYNC SNAP</button>
+          <p style="font-size:13px; margin-top:8px;">🔮 same room → sync capture! friend's pic appears in your strip</p>
+        </div>
+        <div style="flex:1; min-width:150px; background:#f3d7e8; border-radius:30px; padding:14px; text-align:center; box-shadow: inset 0 0 0 3px white;">
+          <i class="fas fa-globe"></i> remote: <span id="remoteStatus">⚪ offline</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 隐藏画布 & 音频 (快照声效) -->
+<canvas id="hiddenCanvas" style="display:none;"></canvas>
+<audio id="snapSound" src="https://res.cloudinary.com/pandaa/video/upload/v1596995154/JavaScript%2030/snap.mp3" preload="auto"></audio>
+
+<script>
+  (function(){
+    "use strict";
+
+    // ----- DOM 元素 -----
+    const video = document.getElementById('webcam');
+    const frameCanvas = document.getElementById('frameCanvas');
+    const ctx = frameCanvas.getContext('2d');
+    const snapAudio = document.getElementById('snapSound');
+    
+    // 状态变量
+    let stream = null;
+    let activeFrame = 'none';
+    let photoStrip = [];
+    let sessionActive = false;
+    let currentStep = 0;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordingStream = null;
+    let isRecording = false;
+
+    // Socket 连接 (自动连接)
+    const socket = io({ reconnection: true });
+
+    // 相框库
+    const framesList = [
+      { id: 'none', name: 'Clean', icon: '🖼️', style: 'none' },
+      { id: 'vhs', name: 'VHS Glow', icon: '📼', style: 'vhs' },
+      { id: 'hearts', name: 'Pixel Hearts', icon: '💗', style: 'hearts' },
+      { id: 'instant', name: 'Polaroid', icon: '📸', style: 'polaroid' },
+      { id: 'retro_tv', name: 'CRT Scan', icon: '📺', style: 'tv' },
+      { id: 'stars', name: '90s Star', icon: '⭐', style: 'stars' }
+    ];
+
+    // ----- 辅助函数 -----
+    const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    
+    function showToast(msg, isGood = true) {
+      let toast = document.getElementById('dynamicToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'dynamicToast';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      toast.style.pointerEvents = 'none';
+      clearTimeout(window.toastTimeout);
+      window.toastTimeout = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2200);
+    }
+
+    // 播放快门声
+    function playSnap() {
+      if (snapAudio) {
+        snapAudio.currentTime = 0;
+        snapAudio.play().catch(()=>{});
+      }
+    }
+
+    // ----- 渲染相框网格 -----
+    function renderFramesGallery() {
+      const container = document.getElementById('framesContainer');
+      container.innerHTML = '';
+      framesList.forEach(f => {
+        const card = document.createElement('div');
+        card.className = `frame-card ${activeFrame === f.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="frame-icon">${f.icon}</div><div style="font-size:14px;">${f.name}</div>`;
+        card.addEventListener('click', () => {
+          activeFrame = f.id;
+          renderFramesGallery();
+          applyFrameToCanvas();
+        });
+        container.appendChild(card);
+      });
+    }
+
+    // ----- 应用相框效果 (镜像绘制) -----
+    function applyFrameToCanvas() {
+      if (!video.videoWidth || video.videoWidth === 0) return;
+      
+      // 保持canvas尺寸与视频一致
+      frameCanvas.width = video.videoWidth;
+      frameCanvas.height = video.videoHeight;
+      
+      // 绘制镜像视频
+      ctx.save();
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, -frameCanvas.width, 0, frameCanvas.width, frameCanvas.height);
+      ctx.restore();
+
+      const w = frameCanvas.width, h = frameCanvas.height;
+
+      // 各种复古滤镜
+      if (activeFrame === 'vhs') {
+        ctx.fillStyle = 'rgba(255, 0, 200, 0.18)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#ff66cc';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(7, 7, w-14, h-14);
+        for(let i=0; i<40; i++) {
+          ctx.fillStyle = `rgba(255, 255, 180, ${Math.random()*0.4})`;
+          ctx.fillRect(Math.random()*w, Math.random()*h, 6, 3);
+        }
+      } else if (activeFrame === 'hearts') {
+        ctx.font = `${Math.floor(w/7)}px "Font Awesome 6 Free"`;
+        ctx.fillStyle = '#ff99ccaa';
+        for(let i=0; i<15; i++) ctx.fillText('❤️', Math.random()*w, Math.random()*h);
+        ctx.fillStyle = '#ff66aa';
+        ctx.fillRect(0, 0, w, 14);
+        ctx.fillRect(0, h-14, w, 14);
+      } else if (activeFrame === 'polaroid') {
+        ctx.fillStyle = '#f2e3d5';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(video, 0, 0, w, h);
+        ctx.fillStyle = '#fefaf5';
+        ctx.fillRect(0, h-50, w, 50);
+        ctx.fillStyle = '#7a5a4a';
+        ctx.font = 'bold 18px "VT323", monospace';
+        ctx.fillText('✨ POLAROID 1998 ✨', 25, h-20);
+      } else if (activeFrame === 'tv') {
+        for(let i=0; i<w; i+=10) {
+          ctx.fillStyle = `rgba(20, 0, 20, ${Math.random()*0.25})`;
+          ctx.fillRect(i, 0, 5, h);
+        }
+        ctx.beginPath(); 
+        ctx.arc(w/2, h/2, 70, 0, 2*Math.PI); 
+        ctx.fillStyle = '#ff40b070'; 
+        ctx.fill();
+      } else if (activeFrame === 'stars') {
+        ctx.fillStyle = '#ffdb7c';
+        for(let s=0; s<70; s++) {
+          ctx.fillRect(Math.random()*w, Math.random()*h, 5, 5);
+        }
+        ctx.font = '38px "Font Awesome 6 Free"';
+        ctx.fillStyle = '#ffb3d9';
+        ctx.fillText('⭐', 30, 70);
+        ctx.fillText('🌟', w-80, 100);
+      }
+    }
+
+    // 预览循环 (RAF)
+    function previewLoop() {
+      if (video.readyState >= video.HAVE_CURRENT_DATA) {
+        applyFrameToCanvas();
+      }
+      requestAnimationFrame(previewLoop);
+    }
+
+    // ----- 拍照 (返回dataURL) -----
+    function capturePhoto() {
+      return new Promise((resolve) => {
+        // 直接从frameCanvas捕获 (包含滤镜)
+        const dataURL = frameCanvas.toDataURL('image/png');
+        playSnap();
+        resolve(dataURL);
+      });
+    }
+
+    // ----- 开始3连拍 + 录制 -----
+    async function startPhotoSession() {
+      if (sessionActive) {
+        showToast('📸 Session already running!');
+        return;
+      }
+      // 重置strip
+      photoStrip = [];
+      updateStripUI();
+      recordedChunks = [];
+      
+      // 停止之前的录制
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+      }
+      
+      // 开始录制 (捕获canvas流)
+      startRecordingSession();
+      
+      sessionActive = true;
+      currentStep = 0;
+      document.getElementById('timerLabel').innerText = '⏳ READY?';
+      showToast('✨ 3... 2... 1... Smile!');
+      await delay(800);
+      takeNextPhoto();
+    }
+
+    async function takeNextPhoto() {
+      if (!sessionActive) return;
+      if (currentStep >= 3) {
+        // 完成
+        sessionActive = false;
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+        document.getElementById('timerLabel').innerText = '✨ COMPLETE! ✨';
+        showToast('🎉 3 photos captured! Download strip or video.');
+        return;
+      }
+
+      // 倒计时 3,2,1
+      for (let i = 3; i > 0; i--) {
+        document.getElementById('timerLabel').innerHTML = `📸 ${i}`;
+        await delay(1000);
+      }
+      
+      document.getElementById('timerLabel').innerHTML = '✨ SNAP!';
+      
+      // 闪光效果
+      frameCanvas.style.transition = 'filter 0.08s';
+      frameCanvas.style.filter = 'brightness(1.9)';
+      
+      const photoData = await capturePhoto();
+      photoStrip.push(photoData);
+      updateStripUI();
+      
+      setTimeout(() => { frameCanvas.style.filter = 'brightness(1)'; }, 120);
+      
+      currentStep++;
+      await delay(700);
+      
+      if (currentStep < 3) {
+        document.getElementById('timerLabel').innerHTML = '👉 NEXT POSE!';
+        await delay(1300);
+        takeNextPhoto();
+      } else {
+        // 最后一张结束
+        document.getElementById('timerLabel').innerHTML = '🎞️ DEVELOPING...';
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+        sessionActive = false;
+        await delay(800);
+        document.getElementById('timerLabel').innerHTML = '💾 DONE!';
+      }
+    }
+
+    // 更新strip预览
+    function updateStripUI() {
+      const container = document.getElementById('stripContainer');
+      if (photoStrip.length === 0) {
+        container.innerHTML = '<div style="color:#633958; text-align:center; width:100%; font-family:\'VT323\'; font-size:1.8rem;">✨ waiting for magic... ✨</div>';
+        return;
+      }
+      container.innerHTML = '';
+      photoStrip.forEach((imgSrc, idx) => {
+        const img = document.createElement('img');
+        img.src = imgSrc;
+        img.className = 'strip-img';
+        img.style.setProperty('--rot', (idx * 2 - 2) + 'deg');
+        container.appendChild(img);
+      });
+    }
+
+    // ----- 视频录制 (基于canvas流) -----
+    function startRecordingSession() {
+      if (recordingStream) {
+        recordingStream.getTracks().forEach(t => t.stop());
+      }
+      const canvasStream = frameCanvas.captureStream(25); // 25fps
+      recordingStream = canvasStream;
+      
+      try {
+        mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm;codecs=vp9' });
+      } catch(e) {
+        mediaRecorder = new MediaRecorder(canvasStream);
+      }
+      
+      recordedChunks = [];
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+      
+      mediaRecorder.onstop = () => {
+        if (recordedChunks.length === 0) return;
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `booth_session_${Date.now()}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('🎥 Session video downloaded!');
+      };
+      
+      mediaRecorder.start();
+      isRecording = true;
+    }
+
+    function downloadSessionVideo() {
+      if (recordedChunks.length === 0) {
+        showToast('No video recorded. Start a session first.');
+        return;
+      }
+      // 如果录制还在进行，先停止
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        showToast('📼 Video saved!');
+      } else {
+        // 手动生成下载
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `booth_movie_${Date.now()}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // 重置session
+    function resetSession() {
+      if (sessionActive) {
+        sessionActive = false;
+      }
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+      }
+      photoStrip = [];
+      updateStripUI();
+      document.getElementById('timerLabel').innerText = '📸 READY';
+      showToast('Session reset');
+    }
+
+    // ----- 下载照片条 -----
+    async function downloadStrip() {
+      if (photoStrip.length === 0) {
+        showToast('No photos yet!');
+        return;
+      }
+      const w = 350, h = 350;
+      const stripCanvas = document.createElement('canvas');
+      stripCanvas.width = w;
+      stripCanvas.height = h * photoStrip.length + 30;
+      const sCtx = stripCanvas.getContext('2d');
+      
+      sCtx.fillStyle = '#f7e2ed';
+      sCtx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
+      
+      for (let i = 0; i < photoStrip.length; i++) {
+        const img = new Image();
+        await new Promise(res => { img.onload = res; img.src = photoStrip[i]; });
+        sCtx.drawImage(img, 15, i * h + 15, w - 30, h - 30);
+        sCtx.font = 'bold 20px "Press Start 2P"';
+        sCtx.fillStyle = '#a13a6e';
+        sCtx.fillText(`📸 ${i+1}`, 20, i * h + 50);
+      }
+      
+      const link = document.createElement('a');
+      link.download = `glam_strip_${Date.now()}.png`;
+      link.href = stripCanvas.toDataURL('image/png');
+      link.click();
+      showToast('⬇️ Photostrip downloaded!');
+    }
+
+    // 分享 (优先web share)
+    async function shareStrip() {
+      if (photoStrip.length === 0) {
+        showToast('No photos to share');
+        return;
+      }
+      const w = 350, h = 350;
+      const stripCanvas = document.createElement('canvas');
+      stripCanvas.width = w;
+      stripCanvas.height = h * photoStrip.length + 30;
+      const sCtx = stripCanvas.getContext('2d');
+      sCtx.fillStyle = '#fce4f0';
+      sCtx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
+      
+      for (let i = 0; i < photoStrip.length; i++) {
+        const img = new Image();
+        await new Promise(res => { img.onload = res; img.src = photoStrip[i]; });
+        sCtx.drawImage(img, 15, i * h + 15, w - 30, h - 30);
+      }
+      
+      stripCanvas.toBlob(async (blob) => {
+        if (navigator.share && blob) {
+          try {
+            await navigator.share({
+              files: [new File([blob], 'photostrip.png', { type: 'image/png' })],
+              title: 'My 90s Photobooth Strip'
+            });
+          } catch (e) {
+            showToast('Share cancelled');
+          }
+        } else {
+          // fallback
+          const dataUrl = stripCanvas.toDataURL();
+          const link = document.createElement('a');
+          link.download = 'share_strip.png';
+          link.href = dataUrl;
+          link.click();
+          showToast('📋 Strip saved (share not supported)');
+        }
+      }, 'image/png');
+    }
+
+    // ----- 远程合拍 (Socket) -----
+    let currentRoom = 'retrobooth';
+    
+    document.getElementById('joinRoomBtn').addEventListener('click', () => {
+      currentRoom = document.getElementById('roomInput').value.trim() || 'retrobooth';
+      socket.emit('join_booth', currentRoom);
+      showToast(`🔗 Joined room: ${currentRoom}`);
+      document.getElementById('remoteStatus').innerHTML = '🟡 joining...';
+    });
+    
+    document.getElementById('syncCaptureBtn').addEventListener('click', async () => {
+      if (!currentRoom) {
+        showToast('Join a room first');
+        return;
+      }
+      const photo = await capturePhoto();
+      photoStrip.push(photo);
+      updateStripUI();
+      socket.emit('sync_capture', { room: currentRoom, imageData: photo });
+      showToast('📸 Synced! Friend\'s pic added.');
+    });
+    
+    socket.on('remote_capture', (data) => {
+      if (data && data.imageData) {
+        photoStrip.push(data.imageData);
+        updateStripUI();
+        showToast('✨ Friend added a photo!');
+      }
+    });
+    
+    socket.on('remote_status', (msg) => {
+      document.getElementById('remoteStatus').innerHTML = msg;
+    });
+    
+    socket.on('connect', () => {
+      document.getElementById('remoteStatus').innerHTML = '🟢 connected';
+    });
+    socket.on('disconnect', () => {
+      document.getElementById('remoteStatus').innerHTML = '🔴 offline';
+    });
+
+    // ----- 初始化摄像头 -----
+    async function initCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, 
+          audio: false 
+        });
+        video.srcObject = stream;
+        await new Promise(resolve => { video.onloadedmetadata = resolve; });
+        
+        // 设置canvas尺寸匹配视频
+        frameCanvas.width = video.videoWidth;
+        frameCanvas.height = video.videoHeight;
+        
+        previewLoop();
+        showToast('📷 Camera ready! Choose a frame.');
+      } catch (e) {
+        showToast('Camera access required for photobooth!');
+        console.warn(e);
+      }
+    }
+
+    // ----- 绑定UI事件 -----
+    document.getElementById('startBoothBtn').addEventListener('click', startPhotoSession);
+    document.getElementById('resetSessionBtn').addEventListener('click', resetSession);
+    document.getElementById('downloadStripBtn').addEventListener('click', downloadStrip);
+    document.getElementById('shareStripBtn').addEventListener('click', shareStrip);
+    document.getElementById('downloadVideoBtn').addEventListener('click', downloadSessionVideo);
+    
+    // 额外优化: 窗口大小变化时保持预览比例
+    window.addEventListener('resize', () => { applyFrameToCanvas(); });
+
+    // 启动!
+    renderFramesGallery();
+    initCamera();
+
+    // 清理资源
+    window.addEventListener('beforeunload', () => {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+    });
+    
+  })();
+</script>
+</body>
+</html>

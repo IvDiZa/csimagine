@@ -1,0 +1,8 @@
+# Disable directory listing
+Options -Indexes
+
+# Prevent direct access to source files
+<FilesMatch "\.(js|json|html|css)$">
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+</FilesMatch>

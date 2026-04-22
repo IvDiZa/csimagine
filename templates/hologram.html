@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>HOLOGRAM STUDIO · CSImagine 90's Hologram Magic ✨🌀</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/style.css" />
+  <style>
+    /* Minimal overrides to keep hologram canvas functional */
+    body {
+      padding-top: 100px; /* space for fixed navbar */
+    }
+    .holo-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px 40px;
+    }
+    .holo-header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+    .holo-header h1 {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 1.2rem;
+      color: var(--pixel-hot-pink);
+      text-shadow: 2px 2px 0 rgba(61, 38, 69, 0.3);
+    }
+    .sub {
+      font-family: var(--font-body);
+      color: var(--pixel-dark);
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+    .holo-studio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      margin-bottom: 35px;
+    }
+    .capture-zone {
+      flex: 1.4;
+      min-width: 320px;
+      background: var(--pixel-pale-pink);
+      border: 4px solid var(--pixel-dark);
+      border-radius: 48px;
+      padding: 22px;
+      box-shadow: var(--shadow-8bit);
+    }
+    .camera-stage {
+      position: relative;
+      border-radius: 36px;
+      overflow: hidden;
+      background: #000;
+      aspect-ratio: 4 / 3;
+      border: 4px solid var(--pixel-dark);
+      box-shadow: inset 0 0 0 2px var(--pixel-hot-pink);
+    }
+    video, canvas#holoCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .effects-panel {
+      flex: 1;
+      min-width: 260px;
+      background: var(--pixel-light-pink);
+      border: 4px solid var(--pixel-dark);
+      border-radius: 48px;
+      padding: 22px;
+      box-shadow: var(--shadow-8bit);
+    }
+    .fx-group {
+      margin-bottom: 28px;
+    }
+    .fx-group h3 {
+      font-family: var(--font-body);
+      font-weight: bold;
+      color: var(--pixel-dark);
+      font-size: 1rem;
+      margin-bottom: 12px;
+      border-bottom: 2px dashed var(--pixel-hot-pink);
+      padding-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .fx-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .fx-chip {
+      background: white;
+      border: 2px solid var(--pixel-dark);
+      color: var(--pixel-dark);
+      padding: 8px 12px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.1s;
+      box-shadow: 2px 2px 0 rgba(61, 38, 69, 0.3);
+      text-transform: uppercase;
+    }
+    .fx-chip.active {
+      background: var(--pixel-hot-pink);
+      color: white;
+      box-shadow: var(--shadow-8bit);
+      border-color: var(--pixel-dark);
+    }
+    .fx-chip:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--pixel-dark);
+    }
+    .slider-container {
+      margin: 15px 0;
+    }
+    .slider-container label {
+      display: block;
+      color: var(--pixel-dark);
+      font-weight: bold;
+      font-size: 0.75rem;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    input[type=range] {
+      width: 100%;
+      background: white;
+      height: 6px;
+      border-radius: 10px;
+      border: 2px solid var(--pixel-dark);
+      accent-color: var(--pixel-hot-pink);
+    }
+    .holo-gallery {
+      background: var(--pixel-pale-lavender);
+      border: 4px solid var(--pixel-dark);
+      border-radius: 40px;
+      padding: 24px;
+      box-shadow: var(--shadow-8bit);
+      margin-top: 30px;
+    }
+    .gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .gallery-header h3 {
+      font-family: var(--font-pixel);
+      font-size: 1rem;
+      color: var(--pixel-dark);
+      text-transform: uppercase;
+    }
+    .holo-thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 16px;
+    }
+    .holo-card {
+      background: white;
+      border: 3px solid var(--pixel-dark);
+      border-radius: 20px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: var(--shadow-8bit);
+      transition: transform 0.2s;
+    }
+    .holo-card:hover {
+      transform: translate(-2px, -4px);
+      box-shadow: 4px 8px 0 rgba(61, 38, 69, 0.3);
+    }
+    .holo-card img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid var(--pixel-dark);
+      display: block;
+    }
+    .holo-card span {
+      display: block;
+      color: var(--pixel-dark);
+      font-size: 0.7rem;
+      margin: 8px 0 4px;
+      font-weight: bold;
+    }
+    .delete-holo {
+      background: var(--pixel-salmon);
+      border: 2px solid var(--pixel-dark);
+      border-radius: 20px;
+      padding: 4px 12px;
+      color: var(--pixel-dark);
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: bold;
+      box-shadow: 2px 2px 0 rgba(61, 38, 69, 0.3);
+      transition: all 0.1s;
+    }
+    .delete-holo:hover {
+      background: var(--pixel-hot-pink);
+      color: white;
+      transform: translate(-1px, -1px);
+    }
+    .control-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    /* Use pixel button styles */
+    .holo-btn {
+      font-family: var(--font-body);
+      padding: 10px 16px;
+      border: 3px solid var(--pixel-dark);
+      background: var(--pixel-hot-pink);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: var(--shadow-8bit);
+      transition: all 0.1s;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      border-radius: 60px;
+    }
+    .holo-btn:hover {
+      transform: translate(2px, -2px);
+      box-shadow: 2px 2px 0 var(--pixel-dark), var(--shadow-neon);
+    }
+    .holo-btn.secondary {
+      background: var(--pixel-lavender);
+      color: var(--pixel-dark);
+    }
+    @media (max-width: 780px) {
+      body { padding-top: 130px; }
+      .holo-studio { flex-direction: column; }
+      .gallery-header { flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navigation Bar (uses style.css pastel styles) -->
+<nav class="navbar">
+  <div class="nav-logo">💗 CS<span>Imagine</span> 💗</div>
+  <div class="nav-search">
+    <input type="text" id="searchInput" placeholder="Search dreams, recipes, magic..." />
+  </div>
+  <div class="nav-actions">
+    <a href="/" class="nav-link"><i class="fas fa-home"></i> HOME</a>
+    <a href="/learn" class="nav-link"><i class="fas fa-book"></i> LEARN</a>
+    <a href="/styler" class="nav-link"><i class="fas fa-tshirt"></i> STYLER</a>
+    <a href="/photo-booth" class="nav-link"><i class="fas fa-camera"></i> BOOTH</a>
+    <a href="/video-effects" class="nav-link"><i class="fas fa-video"></i> VIDEO</a>
+    <a href="/hologram" class="nav-link active"><i class="fas fa-cube"></i> 3D</a>
+  </div>
+</nav>
+
+<div class="holo-container">
+  <div class="holo-header">
+    <h1><i class="fas fa-cube"></i> HOLOGRAM STUDIO · 90's CYBER DREAM <i class="fas fa-glasses"></i></h1>
+    <div class="sub"><i class="fas fa-sync-alt"></i> CREATE HOLOGRAMS OF YOURSELF | REAL-TIME EFFECTS | SHARE YOUR GHOST</div>
+  </div>
+
+  <div class="holo-studio">
+    <!-- CAMERA + CAPTURE ZONE -->
+    <div class="capture-zone">
+      <div class="camera-stage">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="holoCanvas" width="640" height="480"></canvas>
+      </div>
+      <div class="control-buttons">
+        <button class="holo-btn" id="captureHoloBtn"><i class="fas fa-camera-retro"></i> CAPTURE HOLOGRAM</button>
+        <button class="holo-btn secondary" id="clearGalleryBtn"><i class="fas fa-trash-alt"></i> CLEAR ALL</button>
+      </div>
+      <p style="font-size: 0.65rem; text-align: center; margin-top: 12px; color: var(--pixel-dark);">
+        <i class="fas fa-hand-peace"></i> wave your hand → dynamic trails | apply neon/glitch for ultimate holo effect
+      </p>
+    </div>
+
+    <!-- EFFECTS & HOLOGRAM TWEAKS -->
+    <div class="effects-panel">
+      <div class="fx-group">
+        <h3><i class="fas fa-magic"></i> HOLOGRAM STYLE</h3>
+        <div class="fx-buttons" id="effectButtons">
+          <button class="fx-chip active" data-holo="classic">🌀 CLASSIC HOLO</button>
+          <button class="fx-chip" data-holo="neon">🌈 NEON GHOST</button>
+          <button class="fx-chip" data-holo="glitch">📺 GLITCH SCAN</button>
+          <button class="fx-chip" data-holo="rainbow">✨ RAINBOW REFRACT</button>
+          <button class="fx-chip" data-holo="matrix">💚 MATRIX CODE</button>
+          <button class="fx-chip" data-holo="xray">🔮 X-RAY BLUE</button>
+        </div>
+      </div>
+      <div class="fx-group">
+        <h3><i class="fas fa-sliders-h"></i> HOLO INTENSITY</h3>
+        <div class="slider-container">
+          <label>🌈 DISPLACEMENT / GHOSTING</label>
+          <input type="range" id="holoIntensity" min="0" max="100" value="55">
+        </div>
+        <div class="slider-container">
+          <label>✨ SCANLINES + PIXEL DUST</label>
+          <input type="range" id="scanlinesIntensity" min="0" max="100" value="40">
+        </div>
+      </div>
+      <div class="fx-group">
+        <h3><i class="fas fa-download"></i> SHARE YOUR HOLOGRAM</h3>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button id="downloadCurrentHolo" class="holo-btn secondary"><i class="fas fa-save"></i> SAVE IMAGE</button>
+          <button id="shareHoloBtn" class="holo-btn"><i class="fas fa-share-alt"></i> SHARE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOLOGRAM GALLERY (captured moments) -->
+  <div class="holo-gallery">
+    <div class="gallery-header">
+      <h3><i class="fas fa-database"></i> YOUR HOLOGRAM LIBRARY</h3>
+      <button id="shareAllBtn" class="holo-btn secondary" style="font-size:0.7rem; padding:6px 16px;"><i class="fas fa-share"></i> SHARE ALL AS STRIP</button>
+    </div>
+    <div class="holo-thumbs" id="holoGalleryContainer">
+      <div style="color: var(--pixel-gray); width:100%; text-align:center; padding: 20px;">✨ No holograms yet — press CAPTURE HOLOGRAM ✨</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    // --------------------------------------------------------------
+    // HOLOGRAM STUDIO : real-time holographic effects + capture + share
+    // --------------------------------------------------------------
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('holoCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    let currentHoloEffect = 'classic';
+    let intensity = 55;
+    let scanIntensity = 40;
+    let capturedHolos = [];
+    
+    const holoIntensitySlider = document.getElementById('holoIntensity');
+    const scanSlider = document.getElementById('scanlinesIntensity');
+    const captureBtn = document.getElementById('captureHoloBtn');
+    const clearGalleryBtn = document.getElementById('clearGalleryBtn');
+    const downloadCurrentBtn = document.getElementById('downloadCurrentHolo');
+    const shareHoloBtn = document.getElementById('shareHoloBtn');
+    const shareAllBtn = document.getElementById('shareAllBtn');
+    const galleryDiv = document.getElementById('holoGalleryContainer');
+    const effectChips = document.querySelectorAll('[data-holo]');
+    
+    holoIntensitySlider.addEventListener('input', (e) => { intensity = parseInt(e.target.value); });
+    scanSlider.addEventListener('input', (e) => { scanIntensity = parseInt(e.target.value); });
+    
+    effectChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        effectChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentHoloEffect = chip.getAttribute('data-holo');
+        showToast(`🌀 HOLOGRAM MODE: ${currentHoloEffect.toUpperCase()}`);
+      });
+    });
+    
+    function applyHologramEffect(imageData, width, height) {
+      const data = imageData.data;
+      const holoVal = intensity / 100;
+      const scanVal = scanIntensity / 100;
+      
+      if (currentHoloEffect === 'classic') {
+        for (let i = 0; i < data.length; i += 4) {
+          let r = data[i], g = data[i+1], b = data[i+2];
+          let newR = r * 0.2 + g * 0.8 + b * 0.5;
+          let newG = r * 0.5 + g * 0.9 + b * 0.7;
+          let newB = r * 0.9 + g * 0.6 + b * 1.2;
+          data[i] = Math.min(255, newR + 60);
+          data[i+1] = Math.min(255, newG + 80);
+          data[i+2] = Math.min(255, newB + 150);
+          if (Math.random() < 0.1 * holoVal) {
+            const offset = (Math.random() - 0.5) * 12 * holoVal;
+            const newIdx = Math.min(data.length-4, Math.max(0, i + Math.floor(offset)*4));
+            if (newIdx !== i) {
+              data[i] = data[newIdx];
+              data[i+1] = data[newIdx+1];
+              data[i+2] = data[newIdx+2];
+            }
+          }
+        }
+      } else if (currentHoloEffect === 'neon') {
+        for (let i = 0; i < data.length; i += 4) {
+          let r = data[i], g = data[i+1], b = data[i+2];
+          let brightness = (r+g+b)/3;
+          data[i] = Math.min(255, brightness + 100 + Math.sin(Date.now()*0.01)*30);
+          data[i+1] = Math.min(255, brightness * 0.5 + 80);
+          data[i+2] = Math.min(255, 200 + Math.sin(i*0.01)*50);
+        }
+      } else if (currentHoloEffect === 'glitch') {
+        for (let i = 0; i < data.length; i += 4) {
+          if (Math.random() < 0.08 * holoVal) {
+            data[i] = 255; data[i+1] = 0; data[i+2] = 255;
+          }
+        }
+        for (let y = 0; y < height; y += 20) {
+          if (Math.random() < 0.3) {
+            const shift = (Math.random() - 0.5) * 30 * holoVal;
+            const rowStart = y * width * 4;
+            for (let x = 0; x < width; x++) {
+              const newX = x + Math.floor(shift);
+              if (newX >= 0 && newX < width) {
+                const srcIdx = rowStart + newX * 4;
+                const dstIdx = rowStart + x * 4;
+                if (dstIdx+3 < data.length && srcIdx+3 < data.length) {
+                  data[dstIdx] = data[srcIdx];
+                  data[dstIdx+1] = data[srcIdx+1];
+                  data[dstIdx+2] = data[srcIdx+2];
+                }
+              }
+            }
+          }
+        }
+      } else if (currentHoloEffect === 'rainbow') {
+        for (let i = 0; i < data.length; i += 4) {
+          let phase = (i * 0.002 + Date.now() * 0.005) % (Math.PI*2);
+          let r = Math.sin(phase) * 127 + 128;
+          let g = Math.sin(phase + 2) * 127 + 128;
+          let b = Math.sin(phase + 4) * 127 + 128;
+          data[i] = (data[i] * 0.3 + r * 0.7);
+          data[i+1] = (data[i+1] * 0.3 + g * 0.7);
+          data[i+2] = (data[i+2] * 0.3 + b * 0.7);
+        }
+      } else if (currentHoloEffect === 'matrix') {
+        for (let i = 0; i < data.length; i += 4) {
+          let greenVal = (data[i] + data[i+1] + data[i+2]) / 3;
+          data[i] = 30;
+          data[i+1] = Math.min(255, greenVal + 80);
+          data[i+2] = 40;
+          if (Math.random() < 0.05 * scanVal) {
+            data[i+1] = 255;
+          }
+        }
+      } else if (currentHoloEffect === 'xray') {
+        for (let i = 0; i < data.length; i += 4) {
+          let val = (data[i] + data[i+1] + data[i+2]) / 3;
+          data[i] = Math.min(255, val * 0.8 + 60);
+          data[i+1] = Math.min(255, val * 0.4 + 100);
+          data[i+2] = Math.min(255, 200);
+        }
+      }
+      
+      if (scanVal > 0) {
+        for (let y = 0; y < height; y += 4) {
+          const start = y * width * 4;
+          for (let x = 0; x < width; x++) {
+            if (Math.random() < 0.2 * scanVal) {
+              const idx = start + x * 4;
+              data[idx] = data[idx] * 0.5;
+              data[idx+1] = data[idx+1] * 0.5;
+              data[idx+2] = data[idx+2] * 0.8;
+            }
+          }
+        }
+        for (let i = 0; i < data.length; i += 13) {
+          if (Math.random() < 0.1 * scanVal) {
+            data[i] = 255; data[i+1] = 255; data[i+2] = 255;
+          }
+        }
+      }
+      return imageData;
+    }
+    
+    function renderHoloFrame() {
+      if (!video.videoWidth || video.videoWidth === 0) {
+        requestAnimationFrame(renderHoloFrame);
+        return;
+      }
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.save();
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+      ctx.restore();
+      
+      let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      imageData = applyHologramEffect(imageData, canvas.width, canvas.height);
+      ctx.putImageData(imageData, 0, 0);
+      
+      ctx.font = "bold 12px 'Press Start 2P', monospace";
+      ctx.fillStyle = "#FF69B4";
+      ctx.shadowColor = "#FFB3D9";
+      ctx.shadowBlur = 6;
+      ctx.fillText("⚡ HOLOGRAM ACTIVE", 15, 30);
+      ctx.shadowBlur = 0;
+      
+      requestAnimationFrame(renderHoloFrame);
+    }
+    
+    function captureHologram() {
+      if (!canvas.width || canvas.width === 0) {
+        showToast("⚠️ Camera not ready yet");
+        return;
+      }
+      const dataURL = canvas.toDataURL('image/png');
+      const timestamp = new Date().toLocaleTimeString();
+      capturedHolos.unshift({ dataURL, timestamp });
+      updateGallery();
+      showToast(`✨ Hologram captured! ${capturedHolos.length} in library.`);
+    }
+    
+    function updateGallery() {
+      if (!galleryDiv) return;
+      if (capturedHolos.length === 0) {
+        galleryDiv.innerHTML = `<div style="color: var(--pixel-gray); width:100%; text-align:center; padding: 20px;">🌀 No holograms yet — press CAPTURE HOLOGRAM 🌀</div>`;
+        return;
+      }
+      galleryDiv.innerHTML = '';
+      capturedHolos.forEach((holo, idx) => {
+        const card = document.createElement('div');
+        card.className = 'holo-card';
+        card.innerHTML = `
+          <img src="${holo.dataURL}" alt="hologram">
+          <span>${holo.timestamp}</span>
+          <button class="delete-holo" data-idx="${idx}"><i class="fas fa-trash"></i></button>
+        `;
+        const delBtn = card.querySelector('.delete-holo');
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          capturedHolos.splice(idx, 1);
+          updateGallery();
+          showToast("🗑️ Hologram removed");
+        });
+        galleryDiv.appendChild(card);
+      });
+    }
+    
+    function downloadCurrentHologram() {
+      if (!canvas.width) { showToast("No hologram preview"); return; }
+      const link = document.createElement('a');
+      link.download = `holo_${Date.now()}.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+      showToast("⬇️ Hologram saved to device");
+    }
+    
+    async function shareCurrentHolo() {
+      if (!canvas.width) { showToast("Nothing to share"); return; }
+      const blob = await (await fetch(canvas.toDataURL())).blob();
+      const file = new File([blob], 'hologram.png', { type: 'image/png' });
+      if (navigator.share && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ title: 'My CSImagine Hologram', files: [file] }); }
+        catch(e) { showToast("Share cancelled"); }
+      } else {
+        showToast("📋 Link copied: Hologram ready! (use download)");
+        navigator.clipboard.writeText("✨ I just created a hologram at CSImagine! ✨");
+      }
+    }
+    
+    async function shareAllAsStrip() {
+      if (capturedHolos.length === 0) { showToast("No holograms yet!"); return; }
+      const stripCanvas = document.createElement('canvas');
+      const imgSize = 300;
+      const cols = Math.min(3, capturedHolos.length);
+      const rows = Math.ceil(capturedHolos.length / cols);
+      stripCanvas.width = cols * imgSize;
+      stripCanvas.height = rows * imgSize;
+      const sCtx = stripCanvas.getContext('2d');
+      sCtx.fillStyle = '#FFE8F3';
+      sCtx.fillRect(0,0,stripCanvas.width,stripCanvas.height);
+      
+      for (let i = 0; i < capturedHolos.length; i++) {
+        const img = new Image();
+        await new Promise(resolve => {
+          img.onload = resolve;
+          img.src = capturedHolos[i].dataURL;
+        });
+        const x = (i % cols) * imgSize;
+        const y = Math.floor(i / cols) * imgSize;
+        sCtx.drawImage(img, x, y, imgSize, imgSize);
+        sCtx.strokeStyle = '#FF69B4';
+        sCtx.lineWidth = 6;
+        sCtx.strokeRect(x, y, imgSize, imgSize);
+      }
+      
+      const stripBlob = await new Promise(resolve => stripCanvas.toBlob(resolve));
+      const file = new File([stripBlob], 'holo_strip.png', { type: 'image/png' });
+      if (navigator.share && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ title: 'My Hologram Strip', files: [file] }); }
+        catch(e) { showToast("Share cancelled"); }
+      } else {
+        const link = document.createElement('a');
+        link.download = 'holo_strip.png';
+        link.href = stripCanvas.toDataURL();
+        link.click();
+        showToast("📸 Strip downloaded! Share it anywhere.");
+      }
+    }
+    
+    function clearAllHolos() {
+      if (capturedHolos.length > 0) {
+        capturedHolos = [];
+        updateGallery();
+        showToast("✨ Gallery cleared");
+      }
+    }
+    
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer') || document.body;
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<i class="fas fa-star-of-life"></i> ${msg}`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2500);
+    }
+    
+    async function initCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        await new Promise(r => video.onloadedmetadata = r);
+        video.play();
+        renderHoloFrame();
+        showToast("🟢 Holo-cam ready | apply neon effects & capture your ghost");
+      } catch(err) {
+        alert("Camera needed for hologram magic!");
+      }
+    }
+    
+    captureBtn.addEventListener('click', captureHologram);
+    clearGalleryBtn.addEventListener('click', clearAllHolos);
+    downloadCurrentBtn.addEventListener('click', downloadCurrentHologram);
+    shareHoloBtn.addEventListener('click', shareCurrentHolo);
+    shareAllBtn.addEventListener('click', shareAllAsStrip);
+    
+    initCamera();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# CSImagine AI Training Data
+# Format: intent | keywords (comma-separated) | responses (semicolon-separated)
+
+greeting | hello,hi,hey,greetings | Hello dreamer!;Welcome to CSImagine!;Hey there! ✨;Greetings, magical one!
+
+hand_wave | wave,waving,hand,gesture,motion | ✋ I see you waving!;The fairies dance with your hand!;Magic lanterns appear!;Your gestures create wonder!
+
+drawing | draw,drawing,art,sketch,paint | 🎨 Share your beautiful art!;Every drawing is a window to dreams!;I love seeing your creativity!;Paint your imagination!
+
+recipe | recipe,cook,bake,food,kitchen | 🍪 What delicious magic are you baking?;Share your secret recipe!;Food made with love is always magical!
+
+magic | magic,spell,wizard,fairy,enchanted | ✨ Abracadabra!;Magic is everywhere here!;Every click is a spell!
+
+dream | dream,dreams,imagine,imagination | 🌙 Your dreams are beautiful!;Let's imagine together!;Dreams become reality here!
+
+help | help,support,how to,tutorial | I can help you share drawings, recipes, and use hand tracking!;Wave your hand for animations!;Ask me anything about CSImagine!

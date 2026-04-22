@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>👤 My Profile · CSImagine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .profile-container {
+      max-width: 900px;
+      margin: 100px auto;
+      background: var(--pixel-pale-pink);
+      border: 4px solid var(--pixel-dark);
+      padding: 30px;
+      box-shadow: var(--shadow-8bit);
+    }
+    .profile-header {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      align-items: center;
+      border-bottom: 3px dashed var(--pixel-hot-pink);
+      padding-bottom: 20px;
+    }
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 5px solid var(--pixel-hot-pink);
+      object-fit: cover;
+    }
+    .activity-list {
+      list-style: none;
+      padding: 0;
+    }
+    .activity-list li {
+      background: white;
+      margin: 8px 0;
+      padding: 10px;
+      border: 2px solid var(--pixel-dark);
+    }
+    .premium-card {
+      background: linear-gradient(135deg, #FFD966, #FFB347);
+      padding: 20px;
+      margin-top: 20px;
+      border: 4px solid var(--pixel-dark);
+      text-align: center;
+    }
+    .btn-stripe {
+      background: #6772e5;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<div class="profile-container" id="profileContent">Loading...</div>
+<script>
+  async function loadProfile() {
+    const res = await fetch('/api/profile');
+    if (!res.ok) {
+      window.location.href = '/login';
+      return;
+    }
+    const user = await res.json();
+    document.getElementById('profileContent').innerHTML = `
+      <div class="profile-header">
+        <img src="${user.profile_photo}" class="profile-avatar" onerror="this.src='/static/default-avatar.png'">
+        <div>
+          <h2>✨ ${user.username}</h2>
+          <p>📧 ${user.email}</p>
+          <p>📅 Joined ${new Date(user.created_at).toLocaleDateString()}</p>
+          ${user.is_premium ? '<span class="premium-badge" style="background:gold; padding:5px 12px;">🌟 PREMIUM MEMBER 🌟</span>' : ''}
+          <button onclick="document.getElementById('photoInput').click()" class="btn">📸 Change Avatar</button>
+          <input type="file" id="photoInput" style="display:none" accept="image/*" onchange="uploadPhoto(this)">
+        </div>
+      </div>
+      <div class="premium-card">
+        ${user.is_premium ? '🎉 You have full access! Unlimited downloads & all features unlocked.' : '💖 Upgrade to Premium — unlimited photobooth downloads, exclusive effects, and more! <button onclick="subscribe()" class="btn-stripe">✨ GET PREMIUM ($4.99/mo) ✨</button>'}
+      </div>
+      <h3>📜 Recent Activity</h3>
+      <ul class="activity-list">
+        ${user.activities.map(a => `<li>✨ ${a.action} — ${a.details || ''} (${new Date(a.timestamp).toLocaleString()})</li>`).join('')}
+      </ul>
+      <h3>📝 Your Posts</h3>
+      <ul class="activity-list">
+        ${user.posts.map(p => `<li>📌 <a href="/">${p.title}</a> — ${new Date(p.created_at).toLocaleDateString()}</li>`).join('')}
+      </ul>
+    `;
+  }
+  
+  async function uploadPhoto(input) {
+    const file = input.files[0];
+    const formData = new FormData();
+    formData.append('photo', file);
+    const res = await fetch('/api/upload-profile-photo', { method: 'POST', body: formData });
+    if (res.ok) location.reload();
+    else alert('Upload failed');
+  }
+  
+  async function subscribe() {
+    const res = await fetch('/create-subscription-checkout', { method: 'POST' });
+    const data = await res.json();
+    if (data.demo) {
+      alert('🎉 Premium activated in demo mode!');
+      location.reload();
+    } else if (data.sessionId) {
+      const stripe = Stripe('${stripe_public_key}');
+      await stripe.redirectToCheckout({ sessionId: data.sessionId });
+    }
+  }
+  
+  loadProfile();
+</script>
+</body>
+</html>

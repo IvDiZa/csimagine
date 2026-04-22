@@ -1,0 +1,179 @@
+/* Heart Bubbles */
+.heart-bubble {
+    position: fixed;
+    bottom: 0;
+    width: 30px;
+    height: 30px;
+    background: none;
+    pointer-events: none;
+    z-index: 999;
+    animation: riseHeart 5s ease-in infinite;
+}
+
+.heart-bubble::before {
+    content: "❤️";
+    position: absolute;
+    font-size: inherit;
+    color: #ff69b4;
+    text-shadow: 0 0 5px #ffb6c1;
+    animation: pulseGlow 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes riseHeart {
+    0% {
+        transform: translateY(0) scale(0.5);
+        opacity: 1;
+    }
+    70% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(-100vh) scale(1.5);
+        opacity: 0;
+    }
+}
+
+@keyframes pulseGlow {
+    from { text-shadow: 0 0 2px #ff69b4; }
+    to { text-shadow: 0 0 12px #ff1493; }
+}
+
+/* Lanterns */
+.lantern {
+    position: fixed;
+    bottom: -50px;
+    width: 40px;
+    height: 60px;
+    background: radial-gradient(circle, #ffd966, #ffb347);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1000;
+    animation: floatLantern 4s ease-in forwards;
+    box-shadow: 0 0 20px rgba(255, 180, 70, 0.8);
+}
+
+.lantern::before {
+    content: "✨";
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+}
+
+@keyframes floatLantern {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-100vh) rotate(15deg);
+        opacity: 0;
+    }
+}
+
+/* Newton's Cradle Loader */
+.cradle-loader {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    gap: 8px;
+    background: rgba(255, 240, 245, 0.95);
+    padding: 15px 20px;
+    border-radius: 50px;
+    z-index: 2000;
+    backdrop-filter: blur(4px);
+}
+
+.ball {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ff99cc;
+    transform-origin: top center;
+}
+
+.ball:first-child {
+    animation: swingLeft 1.5s infinite ease-in-out;
+}
+.ball:last-child {
+    animation: swingRight 1.5s infinite ease-in-out;
+}
+
+@keyframes swingLeft {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(30deg); }
+    50% { transform: rotate(0deg); }
+}
+@keyframes swingRight {
+    0%, 100% { transform: rotate(0deg); }
+    75% { transform: rotate(-30deg); }
+    50% { transform: rotate(0deg); }
+}
+
+/* Funny Candle */
+.funny-candle {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 60px;
+    height: 100px;
+    background: #ffe4e1;
+    border-radius: 30px 30px 15px 15px;
+    cursor: pointer;
+    z-index: 1000;
+    animation: wiggleCandle 0.3s infinite;
+    box-shadow: 0 0 10px #ffb347;
+}
+
+.funny-candle::before {
+    content: "🔥";
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 24px;
+    animation: flickerFire 0.2s infinite alternate;
+}
+
+.funny-candle::after {
+    content: "◉‿◉";
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    white-space: nowrap;
+    animation: blinkEyes 2s infinite;
+}
+
+@keyframes wiggleCandle {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(2deg); }
+}
+@keyframes flickerFire {
+    from { text-shadow: 0 0 2px orange; transform: translateX(-50%) scale(1); }
+    to { text-shadow: 0 0 12px red; transform: translateX(-50%) scale(1.1); }
+}
+@keyframes blinkEyes {
+    0%, 90%, 100% { content: "◉‿◉"; }
+    95% { content: "◉_◉"; }
+}
+
+/* Ants on Sugar */
+.ant {
+    position: fixed;
+    font-size: 24px;
+    pointer-events: none;
+    z-index: 100;
+    animation: marchAnt 6s linear forwards;
+}
+
+@keyframes marchAnt {
+    0% { transform: translateX(0) translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateX(150px) translateY(-60px) rotate(360deg); opacity: 0; }
+}

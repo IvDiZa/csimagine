@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSImagine — Share Your Magic ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Comic+Neue&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <!-- keep socket.io for real‑time features (if any) -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- Toast Notifications -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navigation Bar (shared across all pages) -->
+<nav class="navbar">
+  <div class="nav-logo">💗 CS<span>Imagine</span> 💗</div>
+  <div class="nav-search">
+    <input type="text" id="searchInput" placeholder="Search dreams, recipes, magic..." />
+  </div>
+  <div class="nav-actions">
+    <a href="/" class="nav-link active"><i class="fas fa-home"></i> HOME</a>
+    <a href="/learn" class="nav-link"><i class="fas fa-book"></i> LEARN</a>
+    <a href="/styler" class="nav-link"><i class="fas fa-tshirt"></i> STYLER</a>
+    <a href="/photo-booth" class="nav-link"><i class="fas fa-camera"></i> BOOTH</a>
+    <a href="/video-effects" class="nav-link"><i class="fas fa-video"></i> VIDEO</a>
+    <a href="/hologram" class="nav-link"><i class="fas fa-cube"></i> 3D</a>
+  </div>
+</nav>
+
+<!-- Filter Tabs (kept for feed filtering) -->
+<div class="filter-bar">
+  <div class="filter-chip active" data-filter="all"><i class="fas fa-star"></i> All</div>
+  <div class="filter-chip" data-filter="drawing"><i class="fas fa-palette"></i> Drawings</div>
+  <div class="filter-chip" data-filter="recipe"><i class="fas fa-utensils"></i> Recipes</div>
+  <div class="filter-chip" data-filter="dream"><i class="fas fa-moon"></i> Dreams</div>
+  <div class="filter-chip" data-filter="magic"><i class="fas fa-wand-magic"></i> Magic</div>
+</div>
+
+<!-- POST UPLOAD FORM (Create Post Section) -->
+<section class="section post-form-section" id="createSection">
+  <div class="section-container">
+    <h2 class="section-title">✨ SHARE YOUR CREATION ✨</h2>
+    <form class="post-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="postTitle" placeholder="My magical creation..." />
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="postType">
+            <option value="drawing">🎨 Drawing</option>
+            <option value="recipe">🍰 Recipe</option>
+            <option value="dream">🌙 Dream</option>
+            <option value="magic">🪄 Magic Moment</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="postContent" rows="3" placeholder="Tell the story of your creation..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="postAuthor" placeholder="Anonymous Dreamer" />
+        </div>
+        <div class="form-group">
+          <label>Image Upload (Optional)</label>
+          <div class="file-input-wrapper">
+            <label class="file-input-label" for="imageUpload">📁 Choose Image</label>
+            <input type="file" id="imageUpload" accept="image/*" />
+            <span id="uploadedImageName"></span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="submitPost"><i class="fas fa-send"></i> UPLOAD</button>
+    </form>
+  </div>
+</section>
+
+<!-- POSTS FEED (Instagram‑style masonry grid) -->
+<section class="section posts-section">
+  <div class="section-container">
+    <div class="masonry-container" id="masonryGrid"></div>
+  </div>
+</section>
+
+<!-- Floating Action Button for quick create (scrolls to form) -->
+<button class="fab" id="createFab" title="Create Post"><i class="fas fa-plus"></i></button>
+
+<!-- Hidden canvas for photo capture (kept for compatibility) -->
+<canvas id="photoCanvas" style="display:none;"></canvas>
+
+<script src="/static/app.js"></script>
+
+<!-- small script to handle smooth scroll to create form -->
+<script>
+  (function() {
+    const createSection = document.getElementById('createSection');
+    const navCreateBtn = document.getElementById('navCreateBtn');
+    const fabBtn = document.getElementById('createFab');
+
+    function scrollToCreate() {
+      if (createSection) {
+        createSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    if (navCreateBtn) navCreateBtn.addEventListener('click', scrollToCreate);
+    if (fabBtn) fabBtn.addEventListener('click', scrollToCreate);
+  })();
+</script>
+</body>
+</html>
