@@ -1,2 +1,12 @@
-# Local Netlify folder
-.netlify
+__pycache__/
+*.pyc
+.env
+*.db
+*.sqlite
+.DS_Store
+venv/
+env/
+temp/
+*.log
+data/uploads/
+!data/uploads/.gitkeep

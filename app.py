@@ -484,11 +484,10 @@ def download_photo():
     db.session.commit()
     return jsonify({'success': True, 'url': f'/data/uploads/{filename}'})
 
+
 if __name__ == '__main__':
+    import os
+    port = int(os.environ.get('PORT', 5000))
     print("🌸 CSImagine - Your Personal Dream AI 🌸")
-    print("✨ Running on http://localhost:5000")
-    print("📝 Use terminal_commands.py to train your AI!")
-    try:
-        socketio.run(app, host='0.0.0.0', port=5000, debug=True)
-    except Exception as e:
-        print(f"Error running app: {e}")
+    print(f"✨ Running on http://localhost:{port}")
+    socketio.run(app, host='0.0.0.0', port=port, debug=False)
